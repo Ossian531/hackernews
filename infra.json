@@ -1,0 +1,67 @@
+{
+  "components": [
+    {
+      "name": "spawned-vpc",
+      "private_subnet_ids": [
+        "subnet-02e3ef4461008819a",
+        "subnet-0d2458f3ce02321b3"
+      ],
+      "public_subnet_ids": [
+        "subnet-027777fd0d6358f3c",
+        "subnet-04a05f6a13da6830b"
+      ],
+      "type": "ImportedNetwork",
+      "vpc_id": "vpc-05eccb2f97c77a5ec"
+    },
+    {
+      "name": "dev-askrike-app",
+      "type": "ImportedDomain",
+      "wildcard_cert_arn": "arn:aws:acm:eu-central-1:601416096752:certificate/2a2247a5-34fe-458d-8529-1c902c9957aa",
+      "zone_id": "Z08575051CM73RJSVKW9G",
+      "zone_name": "dev.askrike.app"
+    },
+    {
+      "name": "edge",
+      "type": "LoadBalancer"
+    },
+    {
+      "name": "primary",
+      "db_name": "hn_digest",
+      "type": "Database"
+    },
+    {
+      "name": "web",
+      "type": "Container",
+      "source": {
+        "build": {
+          "context": "web",
+          "git": "https://github.com/Ossian531/hackernews.git",
+          "branch": "main"
+        }
+      },
+      "port": 3000,
+      "cpu": 0.5,
+      "memory": "1Gi",
+      "env": {
+        "NODE_ENV": "production"
+      }
+    }
+  ],
+  "config": {},
+  "ci_config": {
+    "aws": {
+      "account_id": "4f20fca9-9797-4060-9f37-85f7a607d6a6"
+    }
+  },
+  "connections": [
+    { "from": "spawned-vpc", "to": "edge" },
+    { "from": "spawned-vpc", "to": "web" },
+    { "from": "spawned-vpc", "to": "primary" },
+    { "from": "edge", "to": "web" },
+    { "from": "dev-askrike-app", "to": "edge", "host": "suite-hn-0524.dev.askrike.app" },
+    { "from": "web", "to": "primary" }
+  ],
+  "platform": "aws",
+  "sha": "90067e3fb8a80005b74293bce3082d9515936edc",
+  "version": "2.0"
+}
